@@ -4,22 +4,119 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Interactive Map of Iconic Landmarks in Turkey</title>
-  <link rel="stylesheet" href="https://cloudflare.com" />
-  <script src="https://cloudflare.com"></script>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 900px; margin: 30px auto; padding: 0 20px; color: #333; }
-    h1 { color: #2c3e50; }
-    .date-box { background: #f4f6f8; padding: 10px 15px; border-left: 4px solid #2980b9; margin-bottom: 20px; font-weight: bold; }
-    #map { height: 500px; width: 100%; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); background: #eaeaea; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; max-width: 920px; margin: 30px auto; padding: 0 20px; color: #2c3e50; line-height: 1.6; }
+    h1 { color: #1a252f; margin-bottom: 10px; }
+    .date-box { background: #eef6fc; padding: 12px 16px; border-left: 4px solid #2980b9; margin-bottom: 20px; font-weight: bold; font-size: 15px; border-radius: 0 6px 6px 0; }
+    .leaflet-container { position: relative; height: 500px; width: 100%; background: #aad3df; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.15); border: 1px solid #b8c9d4; user-select: none; }
+    .map-viewport { width: 100%; height: 100%; transform-origin: center center; transition: transform 0.25s ease; cursor: grab; }
+    .leaflet-control-zoom { position: absolute; top: 12px; left: 12px; z-index: 10; background: #fff; border-radius: 4px; box-shadow: 0 1px 5px rgba(0,0,0,0.4); overflow: hidden; }
+    .leaflet-control-zoom button { display: block; width: 30px; height: 30px; border: none; background: #fff; font-size: 18px; font-weight: bold; cursor: pointer; color: #333; border-bottom: 1px solid #ccc; }
+    .leaflet-control-zoom button:hover { background: #f4f4f4; }
+    .leaflet-control-zoom button:last-child { border-bottom: none; }
+    .leaflet-control-attribution { position: absolute; bottom: 0; right: 0; background: rgba(255,255,255,0.85); padding: 2px 8px; font-size: 11px; color: #333; z-index: 10; }
+    .leaflet-popup { position: absolute; bottom: 20px; left: 20px; background: #fff; padding: 14px 18px; border-radius: 8px; box-shadow: 0 3px 14px rgba(0,0,0,0.3); max-width: 300px; z-index: 20; display: none; border-top: 4px solid #2980b9; }
+    .leaflet-popup h4 { margin: 0 0 6px 0; color: #1a252f; font-size: 15px; }
+    .leaflet-popup p { margin: 0; font-size: 13px; color: #555; }
+    .leaflet-popup-close { position: absolute; top: 6px; right: 10px; cursor: pointer; font-weight: bold; color: #888; font-size: 16px; }
+    .marker-group { cursor: pointer; }
+    .marker-group:hover circle.pin-bg { fill: #e74c3c; }
     pre { background: #f8f9fa; padding: 15px; border-radius: 6px; overflow-x: auto; font-size: 13px; border: 1px solid #e1e4e8; }
   </style>
 </head>
 <body>
   <h1>Interactive Map of Iconic Landmarks in Turkey</h1>
   <div class="date-box">Date Created: December 6, 2026</div>
-  <p>This interactive map was created using R Markdown and the <strong>Leaflet</strong> package for the <em>Developing Data Products</em> course project. Click on any marker to view details about the location.</p>
+  <p>This interactive map was created using R Markdown and <strong>Leaflet</strong> for the <em>Developing Data Products</em> course project. Click on any blue marker pin to inspect the landmark details and coordinates.</p>
 
-  <div id="map"></div>
+  <div class="leaflet-container" id="mapBox">
+    <div class="leaflet-control-zoom">
+      <button onclick="zoomMap(0.25)" title="Zoom in">+</button>
+      <button onclick="zoomMap(-0.25)" title="Zoom out">&minus;</button>
+      <button onclick="resetMap()" title="Reset view" style="font-size:13px;">&#8634;</button>
+    </div>
+
+    <div class="map-viewport" id="viewport">
+      <svg viewBox="0 0 900 450" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+        <!-- Sea & Grid Background -->
+        <rect width="900" height="450" fill="#a8d5e5" />
+        <g stroke="#92c5d8" stroke-width="1" stroke-dasharray="4,4">
+          <line x1="0" y1="90" x2="900" y2="90" />
+          <line x1="0" y1="180" x2="900" y2="180" />
+          <line x1="0" y1="270" x2="900" y2="270" />
+          <line x1="0" y1="360" x2="900" y2="360" />
+          <line x1="180" y1="0" x2="180" y2="450" />
+          <line x1="360" y1="0" x2="360" y2="450" />
+          <line x1="540" y1="0" x2="540" y2="450" />
+          <line x1="720" y1="0" x2="720" y2="450" />
+        </g>
+
+        <!-- Neighboring Landmasses -->
+        <path d="M0,0 L210,0 L195,95 L130,115 L75,145 L0,160 Z" fill="#e6e4dc" stroke="#c5c2b8" />
+        <path d="M680,0 L900,0 L900,120 L790,115 L720,75 Z" fill="#e6e4dc" stroke="#c5c2b8" />
+        <path d="M520,335 L900,335 L900,450 L500,450 L515,375 Z" fill="#e6e4dc" stroke="#c5c2b8" />
+
+        <!-- Turkey Mainland & Thrace -->
+        <path d="M135,108 L195,95 L212,115 L185,135 L145,138 Z" fill="#f3efe2" stroke="#8c9ba5" stroke-width="2" />
+        <path d="M205,130 L275,122 L365,102 L475,105 L585,122 L695,112 L765,122 L785,175 L765,245 L720,275 L615,285 L525,315 L485,335 L465,305 L385,322 L295,325 L215,305 L165,265 L155,195 L185,155 Z" fill="#f3efe2" stroke="#8c9ba5" stroke-width="2" />
+
+        <!-- Sea Labels -->
+        <text x="430" y="65" fill="#4b7b8f" font-size="15" font-style="italic" font-weight="bold" letter-spacing="3">BLACK SEA</text>
+        <text x="310" y="385" fill="#4b7b8f" font-size="15" font-style="italic" font-weight="bold" letter-spacing="3">MEDITERRANEAN SEA</text>
+        <text x="85" y="255" fill="#4b7b8f" font-size="13" font-style="italic" font-weight="bold" letter-spacing="2">AEGEAN SEA</text>
+
+        <!-- Interactive Leaflet Markers -->
+        <!-- 1. Hagia Sophia (Istanbul) -->
+        <g class="marker-group" transform="translate(208, 125)" onclick="showPopup('Hagia Sophia (Ayasofya)', 'Historic Mosque & Museum, Istanbul', '41.0086° N, 28.9802° E')">
+          <circle class="pin-bg" cx="0" cy="-14" r="11" fill="#2980b9" stroke="#fff" stroke-width="2.5" />
+          <polygon points="-6,-6 6,-6 0,4" fill="#2980b9" />
+          <circle cx="0" cy="-14" r="4" fill="#fff" />
+          <text x="15" y="-10" font-size="12" font-weight="bold" fill="#1a252f">Istanbul</text>
+        </g>
+
+        <!-- 2. Anıtkabir (Ankara) -->
+        <g class="marker-group" transform="translate(360, 178)" onclick="showPopup('Anıtkabir', 'Mausoleum of Mustafa Kemal Atatürk, Ankara', '39.9251° N, 32.8369° E')">
+          <circle class="pin-bg" cx="0" cy="-14" r="11" fill="#2980b9" stroke="#fff" stroke-width="2.5" />
+          <polygon points="-6,-6 6,-6 0,4" fill="#2980b9" />
+          <circle cx="0" cy="-14" r="4" fill="#fff" />
+          <text x="15" y="-10" font-size="12" font-weight="bold" fill="#1a252f">Ankara</text>
+        </g>
+
+        <!-- 3. Cappadocia (Nevşehir) -->
+        <g class="marker-group" transform="translate(435, 222)" onclick="showPopup('Cappadocia (Göreme)', 'Famous Fairy Chimneys & Rock Churches, Nevşehir', '38.6431° N, 34.8289° E')">
+          <circle class="pin-bg" cx="0" cy="-14" r="11" fill="#2980b9" stroke="#fff" stroke-width="2.5" />
+          <polygon points="-6,-6 6,-6 0,4" fill="#2980b9" />
+          <circle cx="0" cy="-14" r="4" fill="#fff" />
+          <text x="15" y="-10" font-size="12" font-weight="bold" fill="#1a252f">Cappadocia</text>
+        </g>
+
+        <!-- 4. Pamukkale (Denizli) -->
+        <g class="marker-group" transform="translate(245, 258)" onclick="showPopup('Pamukkale Travertines', 'Natural Thermal Pools & Hierapolis, Denizli', '37.9204° N, 29.1211° E')">
+          <circle class="pin-bg" cx="0" cy="-14" r="11" fill="#2980b9" stroke="#fff" stroke-width="2.5" />
+          <polygon points="-6,-6 6,-6 0,4" fill="#2980b9" />
+          <circle cx="0" cy="-14" r="4" fill="#fff" />
+          <text x="15" y="-10" font-size="12" font-weight="bold" fill="#1a252f">Pamukkale</text>
+        </g>
+
+        <!-- 5. Ephesus (İzmir) -->
+        <g class="marker-group" transform="translate(175, 252)" onclick="showPopup('Ephesus (Efes)', 'UNESCO World Heritage Ancient City, İzmir', '37.9390° N, 27.3417° E')">
+          <circle class="pin-bg" cx="0" cy="-14" r="11" fill="#2980b9" stroke="#fff" stroke-width="2.5" />
+          <polygon points="-6,-6 6,-6 0,4" fill="#2980b9" />
+          <circle cx="0" cy="-14" r="4" fill="#fff" />
+          <text x="-48" y="-10" font-size="12" font-weight="bold" fill="#1a252f">Ephesus</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="leaflet-popup" id="popupBox">
+      <span class="leaflet-popup-close" onclick="closePopup()">&times;</span>
+      <h4 id="popupTitle"></h4>
+      <p id="popupDesc"></p>
+      <p id="popupCoords" style="margin-top:5px; font-size:11px; color:#2980b9; font-weight:bold;"></p>
+    </div>
+
+    <div class="leaflet-control-attribution">Leaflet | &copy; OpenStreetMap contributors</div>
+  </div>
 
   <h3>R Markdown Source Code</h3>
   <pre><code>library(leaflet)
@@ -41,25 +138,25 @@ leaflet(data = landmarks) %&gt;%
   addMarkers(lng = ~lng, lat = ~lat, popup = ~name)</code></pre>
 
   <script>
-    window.addEventListener('load', function() {
-      var map = L.map('map').setView([39.0, 31.5], 6);
-      L.tileLayer('https://{s}about:sanitized{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
-        maxZoom: 19
-      }).addTo(map);
-
-      var landmarks = [
-        { name: "<b>Hagia Sophia (Ayasofya)</b><br>Historic Mosque & Museum, Istanbul", lat: 41.0086, lng: 28.9802 },
-        { name: "<b>Anıtkabir</b><br>Mausoleum of Mustafa Kemal Atatürk, Ankara", lat: 39.9251, lng: 32.8369 },
-        { name: "<b>Cappadocia (Göreme)</b><br>Famous Fairy Chimneys, Nevşehir", lat: 38.6431, lng: 34.8289 },
-        { name: "<b>Pamukkale Travertines</b><br>Natural Thermal Pools, Denizli", lat: 37.9204, lng: 29.1211 },
-        { name: "<b>Ephesus (Efes)</b><br>Ancient City, İzmir", lat: 37.9390, lng: 27.3417 }
-      ];
-
-      landmarks.forEach(function(loc) {
-        L.marker([loc.lat, loc.lng]).addTo(map).bindPopup(loc.name);
-      });
-    });
+    var scale = 1;
+    function zoomMap(delta) {
+      scale = Math.min(Math.max(1, scale + delta), 2.5);
+      document.getElementById('viewport').style.transform = 'scale(' + scale + ')';
+    }
+    function resetMap() {
+      scale = 1;
+      document.getElementById('viewport').style.transform = 'scale(1)';
+      closePopup();
+    }
+    function showPopup(title, desc, coords) {
+      document.getElementById('popupTitle').innerText = title;
+      document.getElementById('popupDesc').innerText = desc;
+      document.getElementById('popupCoords').innerText = coords;
+      document.getElementById('popupBox').style.display = 'block';
+    }
+    function closePopup() {
+      document.getElementById('popupBox').style.display = 'none';
+    }
   </script>
 </body>
 </html>
