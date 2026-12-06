@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Map of Iconic Landmarks in Turkey</title>
+  <link rel="stylesheet" href="https://unpkg.com" />
+  <script src="https://unpkg.com"></script>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 900px; margin: 30px auto; padding: 0 20px; color: #333; }
+    h1 { color: #2c3e50; }
+    .date-box { background: #f4f6f8; padding: 10px 15px; border-left: 4px solid #2980b9; margin-bottom: 20px; font-weight: bold; }
+    #map { height: 500px; width: 100%; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+    pre { background: #f8f9fa; padding: 15px; border-radius: 6px; overflow-x: auto; font-size: 13px; border: 1px solid #e1e4e8; }
+  </style>
+</head>
+<body>
+  <h1>Interactive Map of Iconic Landmarks in Turkey</h1>
+  <div class="date-box">Date Created: December 6, 2026</div>
+  <p>This interactive map was created using R Markdown and the <strong>Leaflet</strong> package for the <em>Developing Data Products</em> course project. Click on any marker to view details about the location.</p>
+
+  <div id="map"></div>
+
+  <h3>R Markdown Source Code</h3>
+  <pre><code>library(leaflet)
+
+landmarks &lt;- data.frame(
+  name = c(
+    "&lt;b&gt;Hagia Sophia (Ayasofya)&lt;/b&gt;&lt;br&gt;Historic Mosque &amp; Museum, Istanbul",
+    "&lt;b&gt;Anıtkabir&lt;/b&gt;&lt;br&gt;Mausoleum of Mustafa Kemal Atatürk, Ankara",
+    "&lt;b&gt;Cappadocia (Göreme)&lt;/b&gt;&lt;br&gt;Famous Fairy Chimneys, Nevşehir",
+    "&lt;b&gt;Pamukkale Travertines&lt;/b&gt;&lt;br&gt;Natural Thermal Pools, Denizli",
+    "&lt;b&gt;Ephesus (Efes)&lt;/b&gt;&lt;br&gt;Ancient City, İzmir"
+  ),
+  lat = c(41.0086, 39.9251, 38.6431, 37.9204, 37.9390),
+  lng = c(28.9802, 32.8369, 34.8289, 29.1211, 27.3417)
+)
+
+leaflet(data = landmarks) %&gt;%
+  addTiles() %&gt;%
+  addMarkers(lng = ~lng, lat = ~lat, popup = ~name)</code></pre>
+
+  <script>
+    var map = L.map('map').setView([39.0, 31.5], 6);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    var landmarks = [
+      { name: "<b>Hagia Sophia (Ayasofya)</b><br>Historic Mosque & Museum, Istanbul", lat: 41.0086, lng: 28.9802 },
+      { name: "<b>Anıtkabir</b><br>Mausoleum of Mustafa Kemal Atatürk, Ankara", lat: 39.9251, lng: 32.8369 },
+      { name: "<b>Cappadocia (Göreme)</b><br>Famous Fairy Chimneys, Nevşehir", lat: 38.6431, lng: 34.8289 },
+      { name: "<b>Pamukkale Travertines</b><br>Natural Thermal Pools, Denizli", lat: 37.9204, lng: 29.1211 },
+      { name: "<b>Ephesus (Efes)</b><br>Ancient City, İzmir", lat: 37.9390, lng: 27.3417 }
+    ];
+
+    landmarks.forEach(function(loc) {
+      L.marker([loc.lat, loc.lng]).addTo(map).bindPopup(loc.name);
+    });
+  </script>
+</body>
+</html>
+ 
