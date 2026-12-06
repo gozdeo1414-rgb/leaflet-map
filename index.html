@@ -4,13 +4,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Interactive Map of Iconic Landmarks in Turkey</title>
-  <link rel="stylesheet" href="https://unpkg.com" />
-  <script src="https://unpkg.com"></script>
+  <link rel="stylesheet" href="https://cloudflare.com" />
+  <script src="https://cloudflare.com"></script>
   <style>
     body { font-family: Arial, sans-serif; max-width: 900px; margin: 30px auto; padding: 0 20px; color: #333; }
     h1 { color: #2c3e50; }
     .date-box { background: #f4f6f8; padding: 10px 15px; border-left: 4px solid #2980b9; margin-bottom: 20px; font-weight: bold; }
-    #map { height: 500px; width: 100%; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+    #map { height: 500px; width: 100%; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); background: #eaeaea; }
     pre { background: #f8f9fa; padding: 15px; border-radius: 6px; overflow-x: auto; font-size: 13px; border: 1px solid #e1e4e8; }
   </style>
 </head>
@@ -41,23 +41,25 @@ leaflet(data = landmarks) %&gt;%
   addMarkers(lng = ~lng, lat = ~lat, popup = ~name)</code></pre>
 
   <script>
-    var map = L.map('map').setView([39.0, 31.5], 6);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors'
-    }).addTo(map);
+    window.addEventListener('load', function() {
+      var map = L.map('map').setView([39.0, 31.5], 6);
+      L.tileLayer('https://{s}about:sanitized{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        maxZoom: 19
+      }).addTo(map);
 
-    var landmarks = [
-      { name: "<b>Hagia Sophia (Ayasofya)</b><br>Historic Mosque & Museum, Istanbul", lat: 41.0086, lng: 28.9802 },
-      { name: "<b>Anıtkabir</b><br>Mausoleum of Mustafa Kemal Atatürk, Ankara", lat: 39.9251, lng: 32.8369 },
-      { name: "<b>Cappadocia (Göreme)</b><br>Famous Fairy Chimneys, Nevşehir", lat: 38.6431, lng: 34.8289 },
-      { name: "<b>Pamukkale Travertines</b><br>Natural Thermal Pools, Denizli", lat: 37.9204, lng: 29.1211 },
-      { name: "<b>Ephesus (Efes)</b><br>Ancient City, İzmir", lat: 37.9390, lng: 27.3417 }
-    ];
+      var landmarks = [
+        { name: "<b>Hagia Sophia (Ayasofya)</b><br>Historic Mosque & Museum, Istanbul", lat: 41.0086, lng: 28.9802 },
+        { name: "<b>Anıtkabir</b><br>Mausoleum of Mustafa Kemal Atatürk, Ankara", lat: 39.9251, lng: 32.8369 },
+        { name: "<b>Cappadocia (Göreme)</b><br>Famous Fairy Chimneys, Nevşehir", lat: 38.6431, lng: 34.8289 },
+        { name: "<b>Pamukkale Travertines</b><br>Natural Thermal Pools, Denizli", lat: 37.9204, lng: 29.1211 },
+        { name: "<b>Ephesus (Efes)</b><br>Ancient City, İzmir", lat: 37.9390, lng: 27.3417 }
+      ];
 
-    landmarks.forEach(function(loc) {
-      L.marker([loc.lat, loc.lng]).addTo(map).bindPopup(loc.name);
+      landmarks.forEach(function(loc) {
+        L.marker([loc.lat, loc.lng]).addTo(map).bindPopup(loc.name);
+      });
     });
   </script>
 </body>
 </html>
- 
